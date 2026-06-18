@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prod-zfunctions-service
+  labels:
+    app: prod-zfunctions
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prod-zfunctions
+  template:
+    metadata:
+      labels:
+        app: prod-zfunctions
+    spec:
+      serviceAccountName: ziveai-sa
+      containers:
+      - name: zfunctions-dev
+        image: <IMAGE>
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - configMapRef:
+            name: prod-zfunctions-configmap
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1"
+          limits:
+            memory: "4Gi"
+            cpu: "2"             
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prod-zfunctions-service
+  labels:
+    app: prod-zfunctions
+spec:
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack  
+  selector:
+    app: prod-zfunctions
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  sessionAffinity: None
+  type: ClusterIP
