@@ -1,0 +1,12 @@
+.env
+.DS_Store
+*.log
+
+# Directories
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
